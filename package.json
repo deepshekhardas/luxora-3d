@@ -1,0 +1,46 @@
+{
+  "name": "luxora-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev --webpack -H 127.0.0.1 -p 4388",
+    "build": "next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 4388",
+    "typecheck": "tsc --noEmit",
+    "offline": "node scripts/offline.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "film": "node scripts/film.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@react-three/fiber": "9.8.2",
+    "@vercel/blob": "2.9.0",
+    "gsap": "3.15.1",
+    "lucide-react": "0.577.0",
+    "next": "16.5.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stripe": "23.3.0",
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.91",
+    "@testing-library/dom": "10.4.1",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.183.1",
+    "esbuild": "0.27.4",
+    "jsdom": "28.1.0",
+    "prettier": "3.8.1",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3"
+  }
+}

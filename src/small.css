@@ -1,0 +1,509 @@
+/* Responsive */
+@media (min-width: 1800px) {
+  .hero-body {
+    margin-left: 8vw;
+  }
+  .hero-bar {
+    left: 8vw;
+  }
+}
+@media (max-width: 1190px) {
+  .mast nav {
+    gap: 19px;
+    font-size: 0.81rem;
+  }
+  .logo {
+    font-size: 1.92rem;
+  }
+  .campaign {
+    height: clamp(520px, 54vw, 650px);
+  }
+  .hero-body {
+    margin-left: var(--gutter);
+  }
+  .hero-bar {
+    left: var(--gutter);
+  }
+  .hero-body h1 {
+    font-size: 7.4rem;
+  }
+  .hero-actions .button {
+    padding: 0 17px;
+    gap: 9px;
+    font-size: 0.85rem;
+  }
+  .stage {
+    min-height: 470px;
+  }
+  .spec {
+    padding: 22px 26px 33px;
+  }
+  .studio-grid {
+    grid-template-columns: minmax(0, 1.68fr) minmax(380px, 1fr);
+  }
+}
+@media (max-width: 990px) {
+  .mast .desktop {
+    display: none;
+  }
+  .hamb {
+    display: inline-grid;
+    place-items: center;
+  }
+  .mast .ask span {
+    display: none;
+  }
+  .mast .ask {
+    margin: 0;
+  }
+  .mast nav:last-child {
+    gap: 18px;
+  }
+  .campaign {
+    height: clamp(528px, 62vw, 601px);
+  }
+  .hero-body h1 {
+    font-size: 6.22rem;
+  }
+  .hero-actions {
+    gap: 18px;
+    align-items: start;
+    flex-direction: column;
+    margin-top: 22px;
+  }
+  .hero-body p {
+    gap: 11px;
+    font-size: 0.92rem;
+  }
+  .studio-grid {
+    grid-template-columns: minmax(0, 1fr) 355px;
+  }
+  .spec {
+    padding: 22px;
+  }
+  .spec h1 {
+    font-size: 3.15rem;
+  }
+  .swatches {
+    gap: 15px;
+  }
+  .scene-tools {
+    left: 6px;
+    right: 6px;
+  }
+  .scene-top {
+    left: 16px;
+    right: 16px;
+    top: 15px;
+  }
+  .toolstrip button {
+    padding: 0 8px;
+    min-width: 36px;
+  }
+  .collection .pieces .row {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .samples {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .checkout-grid {
+    gap: 20px;
+  }
+  .checkout .row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+@media (max-width: 790px) {
+  .studio-grid,
+  .checkout-grid {
+    display: block;
+  }
+  .stage {
+    height: clamp(425px, 62svh, 642px);
+    min-height: 0;
+    position: relative;
+  }
+  .stage:has(.full) {
+    position: static;
+  }
+  .spec {
+    padding: 22px var(--gutter) 36px;
+  }
+  .checkout .summary {
+    margin-top: 25px;
+  }
+  .swatches {
+    gap: 20px;
+  }
+  .swatches .sample {
+    width: 42px;
+  }
+  .piece-switch {
+    padding: 4px 0;
+    gap: 42px;
+  }
+  .spec .title {
+    margin: 12px 0;
+  }
+  .spec h1 {
+    font-size: 3.7rem;
+  }
+  .pieces {
+    gap: 13px;
+  }
+  .pieces .save,
+  .photo span {
+    width: 33px;
+    height: 33px;
+    right: 10px;
+  }
+  .pieces .save {
+    top: 10px;
+  }
+  .photo span {
+    bottom: 10px;
+  }
+  .pieces .save svg,
+  .photo svg {
+    width: 17px;
+  }
+  .pieces p {
+    font-size: 0.78rem;
+  }
+  footer {
+    flex-direction: column;
+    gap: 19px;
+  }
+  .campaign {
+    height: 510px;
+  }
+  .hero-image {
+    object-position: 55% center;
+  }
+  .hero-body {
+    margin-bottom: 3%;
+  }
+  .hero-body h1 {
+    font-size: 5.72rem;
+  }
+  .hero-mat {
+    font-size: 0.76rem;
+  }
+  .shade {
+    background:
+      linear-gradient(90deg, #27130595, transparent 66%), linear-gradient(transparent 55%, #21150981);
+  }
+}
+@media (max-width: 650px) {
+  :root {
+    --head: 68px;
+    --gutter: 5vw;
+  }
+  .mast .logo {
+    font-size: 1.67rem;
+    letter-spacing: 0.145em;
+  }
+  .mast .ask {
+    position: absolute;
+    left: calc(var(--gutter) + 41px);
+  }
+  .mast nav:last-child {
+    gap: 15px;
+  }
+  .bag-btn {
+    gap: 5px;
+  }
+  .mast svg {
+    width: 20px;
+    height: 20px;
+  }
+  .campaign {
+    height: clamp(590px, calc(97svh - var(--head)), 804px);
+    align-items: end;
+  }
+  .hero-image {
+    height: 67%;
+    object-position: 75% center;
+    object-fit: cover;
+  }
+  .art-1 {
+    object-position: 72% 50%;
+  }
+  .art-2 {
+    object-position: 74% 50%;
+  }
+  .campaign {
+    background: #281d13;
+  }
+  .shade {
+    background: linear-gradient(transparent 25%, #281d1309 36%, #281d1366 48%, #281d13 67%);
+  }
+  .hero-body {
+    margin: 0 6vw 103px;
+    width: 100%;
+  }
+  .hero-body h1 {
+    font-size: clamp(5.2rem, 18vw, 6.8rem);
+    margin: 13px 0 9px;
+  }
+  .hero-body p {
+    font-size: 0.923rem;
+    font-weight: 510;
+  }
+  .hero-actions {
+    align-items: center;
+    flex-direction: row;
+    gap: 22px;
+    margin-top: 24px;
+  }
+  .hero-actions .button {
+    padding: 0 16px;
+    min-height: 49px;
+  }
+  .hero-actions .button svg:last-child {
+    display: none;
+  }
+  .hero-actions .rulelink {
+    font-size: 0.8rem;
+  }
+  .over {
+    font-size: 0.62rem;
+    gap: 12px;
+  }
+  .over i {
+    width: 27px;
+  }
+  .hot {
+    left: 66%;
+    top: 28%;
+  }
+  .hot-label {
+    right: -32px;
+  }
+  .hot > button:first-child {
+    width: 28px;
+    height: 28px;
+  }
+  .hero-bar {
+    bottom: 25px;
+    left: 6vw;
+    right: 6vw;
+  }
+  .hero-mat span:not(.sample),
+  .hero-mat svg {
+    display: none;
+  }
+  .hero-mat:after {
+    content: 'Fabric';
+    font-size: 0.72rem;
+  }
+  .hero-mat {
+    gap: 6px;
+  }
+  .hero-mat .sample {
+    width: 25px;
+    height: 25px;
+  }
+  .slides {
+    gap: 8px;
+  }
+  .slides button {
+    width: 38px;
+    height: 38px;
+  }
+  .slides span {
+    font-size: 0.68rem;
+  }
+  .slides span:first-of-type {
+    margin-left: 10px;
+  }
+  .slides div {
+    width: 13vw;
+  }
+  .spread-head {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .spread h1,
+  .spread-head h2,
+  .manifest h2 {
+    font-size: clamp(2.8rem, 10.9vw, 4.6rem);
+  }
+  .pieces,
+  .samples {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .photo {
+    aspect-ratio: 1.12;
+  }
+  .collection .pieces .row {
+    flex-direction: row;
+    align-items: center;
+    margin: 13px 0 3px;
+  }
+  .pieces h3,
+  .samples h3 {
+    font-size: 2.23rem;
+  }
+  .pieces .save,
+  .photo span {
+    width: 41px;
+    height: 41px;
+    right: 14px;
+  }
+  .pieces .save {
+    top: 14px;
+  }
+  .photo span {
+    bottom: 14px;
+  }
+  .pieces p {
+    font-size: 0.86rem;
+  }
+  .manifest {
+    margin-top: 40px;
+  }
+  .samples .sample {
+    height: 210px;
+  }
+  .stage {
+    height: clamp(375px, 103vw, 520px);
+  }
+  .scene-top {
+    left: 13px;
+    right: 13px;
+    top: 12px;
+  }
+  .scene-top span {
+    font-size: 0.65rem;
+  }
+  .scene-tools {
+    gap: 5px;
+    bottom: 12px;
+  }
+  .scene-tools small {
+    font-size: 0.7rem;
+  }
+  .toolstrip {
+    padding: 2px;
+    font-size: 0.71rem;
+  }
+  .toolstrip button {
+    min-width: 36px;
+    min-height: 36px;
+    gap: 5px;
+  }
+  .piece-switch button {
+    font-size: 1.23rem;
+  }
+  .spec h1 {
+    font-size: 3.24rem;
+  }
+  .swatches {
+    justify-content: flex-start;
+    gap: clamp(12px, 4vw, 23px);
+  }
+  .swatches .sample {
+    width: clamp(32px, 9.8vw, 46px);
+  }
+  .spec .title {
+    margin: 6px 0;
+  }
+  .pair {
+    padding: 25px 4%;
+    gap: 15px;
+  }
+  .pair .over {
+    font-size: 0.59rem;
+  }
+  .pair strong {
+    font-size: 1.45rem;
+  }
+  .pair {
+    font-size: 0.79rem;
+  }
+  .drawer {
+    padding: 0 20px 20px;
+  }
+  .drawer-title h2,
+  .checkout h2 {
+    font-size: 2rem;
+  }
+  .checkout-grid {
+    margin: 25px 0;
+  }
+  .summary,
+  .order-card {
+    padding: 16px;
+  }
+  .mini {
+    gap: 12px;
+  }
+  .checkout .row {
+    gap: 9px;
+  }
+  .order-actions {
+    gap: 11px;
+  }
+}
+@media (max-width: 372px) {
+  .mast nav:last-child {
+    gap: 10px;
+  }
+  .mast .logo {
+    font-size: 1.45rem;
+    letter-spacing: 0.12em;
+  }
+  .mast .ask {
+    left: calc(var(--gutter) + 32px);
+  }
+  .hero-actions {
+    gap: 16px;
+  }
+  .hero-actions .button {
+    font-size: 0.78rem;
+    padding: 0 12px;
+  }
+  .hero-actions .rulelink {
+    font-size: 0.74rem;
+  }
+  .hero-mat:after {
+    display: none;
+  }
+  .swatches {
+    gap: 11px;
+  }
+  .swatches .sample {
+    width: 32px;
+  }
+  .stage {
+    height: 355px;
+  }
+  .toolstrip button {
+    min-width: 32px;
+    padding: 0 6px;
+  }
+  .spec {
+    padding-top: 13px;
+  }
+  .options button {
+    padding: 15px 10px;
+    font-size: 0.8rem;
+  }
+  .mini h3 {
+    font-size: 1.48rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
