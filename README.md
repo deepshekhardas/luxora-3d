@@ -2,6 +2,8 @@
 
 [Open the interactive showroom](https://luxora-atelier-3d.vercel.app/) · [Customize Luma](https://luxora-atelier-3d.vercel.app/#design/0-0-0-0) · [Place a sofa](https://luxora-atelier-3d.vercel.app/#room/1-1-0-0) · [Technical case study](CASE-STUDY.md)
 
+[Watch the one-minute product film](https://luxora-atelier-3d.vercel.app/Luxora-Film.mp4) · [English captions](public/film-en.vtt)
+
 ![Luma in ivory bouclé](public/luma.webp)
 
 An independent portfolio project by Deepshekhar Das. Explore three sculptural seating designs, six upholstery finishes, three base woods and three widths per piece. The studio renders all 162 combinations from dimensions and material parameters.
@@ -33,6 +35,10 @@ npm run build
 ```
 
 The offline build writes `dist/Luxora.html` and supports browser-local selection, orders and inventory without network access. Stripe and the server adapters are disabled there. Running `npm run film` with FFmpeg on PATH renders a 60-second H.264 product film and a synthesized score. `node scripts/film.mjs --proof` renders a contact sheet.
+
+On the hosted site, select **Watch film** to launch the captioned player. The video loads on demand and is distributed separately from the offline HTML. The generated film is written to `dist/Luxora-Film.mp4`. Replace the copy in `public/` to publish a new cut.
+
+GitHub Actions also runs `node --test tests/postgres.integration.mjs` on a disposable PostgreSQL 17 service. The integration test expects a local `DATABASE_URL` for the dedicated database `luxora_ci`. It checks simultaneous orders, retries after JSONB storage, transaction rollback and separate guest sessions.
 
 ## Hosting and test payments
 

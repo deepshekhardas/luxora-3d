@@ -158,10 +158,12 @@ export function useStudio() {
       return () => clearTimeout(t)
     }
   }, [notice])
+  const active = store.orders.find((o) => o.id === receipt)
+  const cleared = useRef('')
   useEffect(() => {
-    const active = store.orders.find((o) => o.id === receipt)
     if (page !== 'orders' || !active || active.method !== 'Stripe test') return
-    if (active.status === 'Confirmed') {
+    if (active.status === 'Confirmed' && cleared.current !== receipt) {
+      cleared.current = receipt
       setBag((old) =>
         old.filter((x) => !active.lines.some((c) => code(x) === code(c) && c.qty === x.qty)),
       )
@@ -175,7 +177,7 @@ export function useStudio() {
       }, 3500)
       return () => clearInterval(timer)
     }
-  }, [page, receipt, store])
+  }, [page, receipt, active?.method, active?.status])
   async function mutate(body: Record<string, unknown>) {
     if (gate.current) return
     gate.current = true

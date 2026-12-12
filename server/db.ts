@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { initial, type Store } from '../src/catalog.ts'
 type Change = (s: Store) => Store
 let pool: Pool | undefined
+let schema: Promise<unknown> | undefined
 export const storage = process.env.DATABASE_URL
   ? 'PostgreSQL'
   : process.env.BLOB_READ_WRITE_TOKEN
@@ -65,12 +66,18 @@ async function blob(key: string, change?: Change) {
   throw new Error('Please retry the update.')
 }
 async function postgres(key: string, change?: Change) {
-  pool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 3 })
-  const client = await pool.connect()
-  try {
-    await client.query(
+  pool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 3, allowExitOnIdle: true })
+  schema ??= pool
+    .query(
       'CREATE TABLE IF NOT EXISTS luxora_sessions (id text PRIMARY KEY, state jsonb NOT NULL, updated_at timestamptz DEFAULT now())',
     )
+    .catch((err) => {
+      schema = undefined
+      throw err
+    })
+  await schema
+  const client = await pool.connect()
+  try {
     await client.query('BEGIN')
     if (change)
       await client.query(

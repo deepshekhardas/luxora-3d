@@ -43,6 +43,12 @@ test('rejected orders leave all stock untouched', () => {
     assert.throws(() => change(s, { ...order, lines: [{ ...defaults(), qty }] }))
   assert.deepEqual(s, initial())
 })
+test('retries tolerate reordered JSON keys but cannot switch payment methods', () => {
+  const s = change(initial(), order)
+  s.orders[0].lines = [{ qty: 2, size: 0, wood: 0, fabric: 0, piece: 0 }]
+  assert.equal(change(s, order), s)
+  assert.throws(() => change(s, { ...order, action: 'reserve' }), /already in use/)
+})
 test('cancellation restores inventory once and dispatch is irreversible', () => {
   const s = change(initial(), order)
   const a = change(s, { action: 'cancel', id: order.id })

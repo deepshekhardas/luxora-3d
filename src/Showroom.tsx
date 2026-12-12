@@ -13,6 +13,8 @@ import {
   Check,
   Link2,
   LayoutPanelTop,
+  Play,
+  X,
 } from 'lucide-react'
 import { gsap } from 'gsap'
 import { pieces, woods, fabrics, usd, price, code, dims, defaults, type Config } from './catalog'
@@ -34,7 +36,7 @@ export function Header() {
   const { go, open, bag, saved, design } = useShop()
   return (
     <header className="mast">
-      <nav>
+      <nav aria-label="Explore the studio">
         <button className="hamb" onClick={() => open('menu')} aria-label="Menu">
           <Menu />
         </button>
@@ -49,7 +51,7 @@ export function Header() {
         </button>
       </nav>
       <Logo />
-      <nav>
+      <nav aria-label="Shopping tools">
         <button className="ask" aria-label="Ask Lumi" onClick={() => open('advisor')}>
           <Sparkles />
           <span>Ask Lumi</span>
@@ -85,6 +87,51 @@ export function Save({ c }: { c: Config }) {
     >
       <Heart fill={on ? 'currentColor' : 'none'} />
     </button>
+  )
+}
+function CollectionFilm() {
+  const [playing, setPlaying] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    if (playing) dialog.current?.showModal()
+  }, [playing])
+  if ('luxArt' in globalThis) return null
+  return (
+    <>
+      <button
+        className="play-film"
+        onClick={() => setPlaying(true)}
+        aria-haspopup="dialog"
+        aria-label="Watch film, one minute"
+      >
+        <Play fill="currentColor" />
+        Watch film <span>01:00</span>
+      </button>
+      {playing && (
+        <dialog
+          className="film-player"
+          ref={dialog}
+          aria-label="The Form Collection film"
+          onClose={() => setPlaying(false)}
+          onClick={(event) => {
+            if (event.target === dialog.current) dialog.current.close()
+          }}
+          onTouchStart={(event) => event.stopPropagation()}
+          onTouchEnd={(event) => event.stopPropagation()}
+        >
+          <div className="row">
+            <span>The Form Collection</span>
+            <button onClick={() => dialog.current?.close()} aria-label="Close film">
+              <X />
+            </button>
+          </div>
+          <video controls playsInline autoPlay poster="/luma.webp" aria-label="LUXORA product film">
+            <source src="/Luxora-Film.mp4" type="video/mp4" />
+            <track kind="captions" src="/film-en.vtt" srcLang="en" label="English" />
+          </video>
+        </dialog>
+      )}
+    </>
   )
 }
 export function Campaign() {
@@ -184,6 +231,7 @@ export function Campaign() {
             </button>
           )}
         </div>
+        <CollectionFilm />
         <div className="hero-bar">
           <div className="slides">
             <button aria-label="Previous piece" onClick={() => slide(-1)}>

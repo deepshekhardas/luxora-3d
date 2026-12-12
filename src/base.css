@@ -384,6 +384,60 @@ nav button:hover,
 .slides {
   gap: 12px;
 }
+.play-film {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(30px, 3.25vw, 64px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  z-index: 1;
+  text-shadow: 0 1px 5px #26150ab3;
+}
+.play-film svg {
+  width: 14px;
+  height: 14px;
+}
+.play-film span {
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.84;
+}
+.play-film:hover {
+  color: #ffe8bf;
+}
+.campaign dialog.film-player {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  background: #191713;
+  color: var(--paper);
+  animation: none;
+  width: min(94vw, 1180px, calc((96dvh - 52px) * 16 / 9));
+  height: fit-content;
+}
+.film-player .row {
+  padding: 0 6px 0 18px;
+  font-size: 0.8rem;
+  letter-spacing: 0.025em;
+}
+.film-player button {
+  width: 48px;
+  height: 48px;
+}
+.film-player video {
+  background: #16110e;
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: block;
+}
+.campaign .film-player::backdrop {
+  background: #110b06cb;
+}
 .slides button,
 .hot > button:first-child,
 .photo span,

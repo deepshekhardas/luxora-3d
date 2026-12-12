@@ -53,6 +53,8 @@ test(
     try {
       await ready(() => get('.campaign'))
       await pause(140)
+      assert.equal(get('script[src], link[rel=stylesheet], video, .play-film'), null)
+      for (const img of doc.querySelectorAll('img')) assert.ok(img.src.startsWith('data:image/'))
       await click('Next piece')
       assert.equal(get('h1').textContent, 'Sera')
       await click('Previous piece')
@@ -64,6 +66,10 @@ test(
       await click('Save design')
       await click('View in room')
       await ready(() => get('.room'))
+      assert.equal(win.location.hash, '#room/0-1-0-1')
+      const before = get('.lite-view').style.transform
+      fireEvent.keyDown(get('.grip'), { key: 'ArrowRight' })
+      await ready(() => get('.lite-view').style.transform !== before)
       await click('Zoom in')
       await click('Back to 3D view')
       await ready(() => !get('.room'))

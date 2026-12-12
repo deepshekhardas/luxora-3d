@@ -43,6 +43,18 @@
   }
 }
 @media (max-width: 990px) {
+  .play-film {
+    top: 18px;
+    left: var(--gutter);
+    bottom: auto;
+    transform: none;
+    gap: 8px;
+    min-height: 39px;
+    padding: 0 14px;
+    border-radius: 22px;
+    font-size: 0.78rem;
+    background: #231a10a1;
+  }
   .mast .desktop {
     display: none;
   }
@@ -221,16 +233,18 @@
     height: 20px;
   }
   .campaign {
-    height: clamp(590px, calc(97svh - var(--head)), 804px);
+    height: clamp(590px, calc(91vw + 328px), 790px);
     align-items: end;
   }
   .hero-image {
-    height: 67%;
+    height: min(67%, 94vw);
+    mask-image: linear-gradient(black 82%, transparent);
     object-position: 75% center;
     object-fit: cover;
   }
   .art-1 {
-    object-position: 72% 50%;
+    height: min(64%, 80vw);
+    object-position: 81% 50%;
   }
   .art-2 {
     object-position: 74% 50%;

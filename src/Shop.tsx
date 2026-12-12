@@ -167,7 +167,7 @@ function Footer() {
   return (
     <footer>
       <Logo />
-      <nav>
+      <nav aria-label="More from Luxora">
         <button onClick={() => go('orders')}>Orders & stock</button>
         <button onClick={() => open('info')}>About</button>
         <button onClick={() => open('advisor')}>Ask Lumi</button>

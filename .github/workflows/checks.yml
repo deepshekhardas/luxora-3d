@@ -5,6 +5,19 @@ permissions:
 jobs:
   shop:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: luxora_ci
+          POSTGRES_PASSWORD: ephemeral_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d luxora_ci"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,4 +28,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run offline
       - run: npm test
+      - run: node --test tests/postgres.integration.mjs
+        env:
+          DATABASE_URL: postgresql://postgres:ephemeral_ci@127.0.0.1:${{ job.services.postgres.ports[5432] }}/luxora_ci
       - run: npm run build

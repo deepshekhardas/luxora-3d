@@ -6,6 +6,8 @@
 
 **Status** — Independent portfolio demonstration with fictional products and test orders. No business conversion or revenue figures are claimed.
 
+[Explore the showroom](https://luxora-atelier-3d.vercel.app/) · [Watch the 60-second film](https://luxora-atelier-3d.vercel.app/Luxora-Film.mp4) · [Try the configured chair](https://luxora-atelier-3d.vercel.app/#design/0-1-0-1)
+
 ## What the buyer needs to know
 
 A buyer can like the silhouette and still hesitate about scale, fabric or price. The product page answers those questions in one continuous interaction. Changing upholstery, base or width immediately updates the mesh or finish and recalculates the price. A compact design code in the URL lets another person open the same configuration without signing up.

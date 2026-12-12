@@ -197,7 +197,13 @@ export function change(store: Store, request: Record<string, unknown>, now = Dat
     const lines = cleanLines(request.lines),
       white = request.white === true
     if (order) {
-      if (JSON.stringify(lines) !== JSON.stringify(order.lines) || order.white !== white)
+      // JSONB can reorder object keys. Compare the actual options and quantities.
+      if (
+        order.method !== (action === 'reserve' ? 'Stripe test' : 'Demo') ||
+        order.white !== white ||
+        lines.length !== order.lines.length ||
+        lines.some((l, i) => code(l) !== code(order.lines[i]) || l.qty !== order.lines[i].qty)
+      )
         throw Error('This reference is already in use.')
       return store
     }
