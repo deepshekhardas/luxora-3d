@@ -10,11 +10,23 @@ import {
   type Line,
   type Store,
 } from './catalog'
-export type Page = 'home' | 'design' | 'room' | 'collection' | 'materials' | 'orders' | 'checkout'
+import { blank, guestFrom, fragment, type Page } from './guest'
+export type { Page } from './guest'
 type Panel = 'bag' | 'wishlist' | 'menu' | 'advisor' | 'info' | null
 function pageFromURL(): Page {
-  const name = location.hash.slice(1).split('/')[0]
-  return ['design', 'room', 'collection', 'materials', 'orders', 'checkout'].includes(name)
+  const name = location.hash.slice(1).split(/[/?]/)[0]
+  return [
+    'design',
+    'room',
+    'collection',
+    'materials',
+    'orders',
+    'checkout',
+    'layers',
+    'tour',
+    'makeover',
+    'invite',
+  ].includes(name)
     ? (name as Page)
     : 'home'
 }
@@ -33,6 +45,7 @@ function save(k: string, v: unknown) {
   }
 }
 export function useStudio() {
+  const [guest, setGuest] = useState(blank)
   const [page, pageSet] = useState<Page>('home'),
     [design, setDesign] = useState<Config>(defaults()),
     [feature, setFeature] = useState(0)
@@ -58,15 +71,21 @@ export function useStudio() {
       setDesign(c)
       setFeature(c.piece)
     }
-    const target = '#' + to + (to === 'design' || to === 'room' ? '/' + code(c || design) : '')
+    const target = fragment(to, c || design, guest)
     if (location.hash !== target) location.hash = target
     else window.scrollTo(0, 0)
   }
   function customize(c: Config) {
     setDesign(c)
     setFeature(c.piece)
-    if (page === 'design' || page === 'room')
-      history.replaceState(null, '', '#' + page + '/' + code(c))
+    if (
+      page === 'design' ||
+      page === 'room' ||
+      page === 'layers' ||
+      page === 'tour' ||
+      page === 'makeover'
+    )
+      history.replaceState(null, '', fragment(page, c, guest))
   }
   async function sync(body?: Record<string, unknown>) {
     const seq = ++requests.current
@@ -108,8 +127,9 @@ export function useStudio() {
   useEffect(() => {
     function navigate() {
       const to = pageFromURL()
-      const item = parse(location.hash.split('/')[1] || '')
-      if ((to === 'design' || to === 'room') && item) {
+      setGuest(guestFrom(location.hash))
+      const item = parse(location.hash.split('?')[0].split('/')[1] || '')
+      if (['design', 'room', 'layers', 'tour', 'makeover'].includes(to) && item) {
         setDesign(item)
         setFeature(item.piece)
       }
@@ -239,6 +259,7 @@ export function useStudio() {
     open('bag')
   }
   return {
+    guest,
     page,
     design,
     feature,

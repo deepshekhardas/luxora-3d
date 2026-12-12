@@ -14,11 +14,16 @@ import {
   Link2,
   LayoutPanelTop,
   Play,
+  Layers3,
+  WandSparkles,
+  Compass,
+  Send,
   X,
 } from 'lucide-react'
 import { gsap } from 'gsap'
 import { pieces, woods, fabrics, usd, price, code, dims, defaults, type Config } from './catalog'
 import { useShop } from './store'
+import { fragment, site } from './guest'
 import { Scene, Preview } from './Scene'
 import { complement } from './advisor'
 export const art = (i: number) =>
@@ -43,11 +48,11 @@ export function Header() {
         <button className="desktop" onClick={() => go('collection')}>
           Collection
         </button>
-        <button className="desktop" onClick={() => go('materials')}>
-          Materials
+        <button className="desktop" onClick={() => go('tour', design)}>
+          Showroom
         </button>
-        <button className="desktop" onClick={() => go('room', design)}>
-          Room studio
+        <button className="desktop" onClick={() => go('makeover', design)}>
+          AI makeover
         </button>
       </nav>
       <Logo />
@@ -207,8 +212,8 @@ export function Campaign() {
               Customize in 3D
               <ArrowUpRight />
             </button>
-            <button className="rulelink" onClick={() => go('room', c)}>
-              View in room
+            <button className="rulelink" onClick={() => go('tour', c)}>
+              Enter showroom <ArrowUpRight />
             </button>
           </div>
         </div>
@@ -260,6 +265,24 @@ export function Campaign() {
           </button>
         </div>
       </section>
+      <nav className="studio-rail" aria-label="Studio experiences">
+        <button onClick={() => go('tour', c)}>
+          <Compass />
+          Virtual showroom
+        </button>
+        <button onClick={() => go('makeover', c)}>
+          <WandSparkles />
+          AI room makeover
+        </button>
+        <button onClick={() => go('layers', c)}>
+          <Layers3 />
+          Exploded view
+        </button>
+        <button onClick={() => go('invite')}>
+          <Send />
+          Client links
+        </button>
+      </nav>
       <Collection embedded />
     </>
   )
@@ -387,13 +410,13 @@ function Choices({ wood = false }: { wood?: boolean }) {
     </fieldset>
   )
 }
-export function Studio({ room = false }: { room?: boolean }) {
-  const { design: c, go, add, customize, store, open, saved, tell } = useShop()
+export function Studio({ room = false, layers = false }: { room?: boolean; layers?: boolean }) {
+  const { design: c, go, add, customize, store, open, saved, tell, guest } = useShop()
   const [link, display] = useState('')
   const p = pieces[c.piece],
     match = complement(c, saved)
   async function share() {
-    const url = 'https://luxora-atelier-3d.vercel.app/#' + (room ? 'room' : 'design') + '/' + code(c)
+    const url = site + fragment(room ? 'room' : layers ? 'layers' : 'design', c, guest)
     try {
       await navigator.clipboard.writeText(url)
       tell('Design link copied')
@@ -405,7 +428,7 @@ export function Studio({ room = false }: { room?: boolean }) {
     <>
       <div className="studio-grid">
         <div className="stage">
-          <Scene key={room ? 'room' : 'view'} design={c} room={room} />
+          <Scene key={room ? 'room' : 'view'} design={c} room={room} layers={layers} />
           <div className="piece-switch">
             {pieces.map((item, i) => (
               <button
@@ -440,11 +463,28 @@ export function Studio({ room = false }: { room?: boolean }) {
           <p>
             {p.title} · {dims(c).join(' × ')} cm
           </p>
-          <button className="rulelink room-toggle" onClick={() => go(room ? 'design' : 'room', c)}>
-            {room ? <Box /> : <LayoutPanelTop />}
-            {room ? 'Back to 3D view' : 'View in room'}
-            <ArrowUpRight />
-          </button>
+          <div className="inspect-links">
+            <button className="rulelink room-toggle" onClick={() => go(room ? 'design' : 'room', c)}>
+              {room ? <Box /> : <LayoutPanelTop />}
+              {room ? 'Back to 3D view' : 'View in room'}
+              <ArrowUpRight />
+            </button>
+            <button
+              className="rulelink room-toggle"
+              onClick={() => go(layers ? 'design' : room ? 'makeover' : 'layers', c)}
+            >
+              {room ? <WandSparkles /> : <Layers3 />}
+              {room ? 'AI makeover' : layers ? 'Reassemble' : 'Exploded view'}
+            </button>
+          </div>
+          {layers && (
+            <p className="layer-note">
+              {c.piece === 2
+                ? 'Piped cushion, support core and recessed wood base.'
+                : 'Curved back, seat cushion, support core and recessed wood base.'}{' '}
+              Illustrative construction.
+            </p>
+          )}
           {room && (
             <small className="room-tip">
               Move the piece or choose Photo to use your own room. Your image stays on this device.

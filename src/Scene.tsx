@@ -35,11 +35,13 @@ function Camera({
   pose,
   room,
   photo,
+  spread,
 }: {
   design: Config
   pose: Pose
   room: boolean
   photo: boolean
+  spread: number
 }) {
   const { camera, size, invalidate } = useThree()
   useLayoutEffect(() => {
@@ -48,7 +50,10 @@ function Camera({
     const distance =
       room && !photo
         ? Math.max(3.85, 6.55 / aspect)
-        : Math.max((h + d * 0.51) * 2.05, (Math.hypot(w, d) * 2.19) / aspect)
+        : Math.max(
+            (h + d * 0.51 + spread * (design.piece === 2 ? 0.72 : 1.17)) * 2.05,
+            (Math.hypot(w, d) * 2.19) / aspect,
+          )
     const y = room && !photo ? 0.61 : h * 0.47
     const pitch = room && !photo ? 0.13 : pose.pitch
     const r = distance / pose.zoom
@@ -56,12 +61,25 @@ function Camera({
     camera.lookAt(0, y, 0)
     camera.updateProjectionMatrix()
     invalidate()
-  }, [design, pose, size, room, photo, camera, invalidate])
+  }, [design, pose, size, room, photo, camera, invalidate, spread])
   return null
 }
-export function Preview({ design, pose = start }: { design: Config; pose?: Pose }) {
+export function Preview({
+  design,
+  pose = start,
+  spread = 0,
+  construction = false,
+}: {
+  design: Config
+  pose?: Pose
+  spread?: number
+  construction?: boolean
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const geometry = useMemo(() => model(design), [design.piece, design.size])
+  const geometry = useMemo(
+    () => model(design, construction),
+    [design.piece, design.size, construction],
+  )
   useEffect(() => {
     const el = ref.current!,
       ctx = el.getContext('2d')
@@ -71,12 +89,15 @@ export function Preview({ design, pose = start }: { design: Config; pose?: Pose 
     el.width = w
     el.height = h
     const img = ctx.createImageData(w, h)
-    img.data.set(geometry(w, h, pose.yaw, pose.pitch, pose.zoom, design.fabric, design.wood))
+    img.data.set(geometry(w, h, pose.yaw, pose.pitch, pose.zoom, design.fabric, design.wood, spread))
     ctx.putImageData(img, 0, 0)
-  }, [geometry, design, pose])
+  }, [geometry, design, pose, spread])
   return <canvas ref={ref} className="rendered" aria-label={pieces[design.piece].title + ' preview'} />
 }
-class SafeWebGL extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+export class SafeWebGL extends Component<
+  { children: ReactNode; fallback: ReactNode },
+  { failed: boolean }
+> {
   state = { failed: false }
   static getDerivedStateFromError() {
     return { failed: true }
@@ -85,7 +106,35 @@ class SafeWebGL extends Component<{ children: ReactNode; fallback: ReactNode }, 
     return this.state.failed ? this.props.fallback : this.props.children
   }
 }
-export function Scene({ design, room }: { design: Config; room: boolean }) {
+export function Scene({
+  design,
+  room,
+  layers = false,
+}: {
+  design: Config
+  room: boolean
+  layers?: boolean
+}) {
+  const [spread, expandParts] = useState(0)
+  const animation = useRef(0)
+  function animate(goal: number) {
+    cancelAnimationFrame(animation.current)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      expandParts(goal)
+      return
+    }
+    const at = performance.now()
+    function step(now: number) {
+      const t = Math.min(1, Math.max(0, (now - at) / 1100))
+      expandParts(spread + (goal - spread) * t * t * (3 - 2 * t))
+      if (t < 1) animation.current = requestAnimationFrame(step)
+    }
+    animation.current = requestAnimationFrame(step)
+  }
+  useEffect(() => {
+    if (layers) animate(1)
+    return () => cancelAnimationFrame(animation.current)
+  }, [layers])
   const [pose, set] = useState({ ...start, ...(room ? { yaw: -0.21 } : {}) })
   const [mode, modeSet] = useState(room ? 'move' : 'orbit'),
     [dark, nights] = useState(false),
@@ -131,11 +180,19 @@ export function Scene({ design, room }: { design: Config; room: boolean }) {
       }}
     >
       {' '}
-      <Preview design={design} pose={pose} />
+      <Preview design={design} pose={pose} spread={spread} construction={layers} />
     </div>
   )
   return (
-    <div className={'scene' + (full ? ' full' : '') + (room ? ' room' : '') + (dark ? ' dusk' : '')}>
+    <div
+      className={
+        'scene' +
+        (layers ? ' construction' : '') +
+        (full ? ' full' : '') +
+        (room ? ' room' : '') +
+        (dark ? ' dusk' : '')
+      }
+    >
       {src && (
         <img
           className="own-room"
@@ -174,7 +231,7 @@ export function Scene({ design, room }: { design: Config; room: boolean }) {
                 gl.domElement.addEventListener('webglcontextlost', () => fallback(true))
               }
             >
-              <Camera design={design} pose={pose} room={room} photo={!!src} />
+              <Camera design={design} pose={pose} room={room} photo={!!src} spread={spread} />
               <hemisphereLight args={[dark ? '#ffe1b2' : '#fff6ed', '#ae9275', dark ? 0.79 : 1.72]} />
               <directionalLight
                 position={[3.5, 4.7, 2]}
@@ -204,7 +261,7 @@ export function Scene({ design, room }: { design: Config; room: boolean }) {
                     : [0, 0, 0]
                 }
               >
-                <Piece design={design} />
+                <Piece design={design} spread={spread} construction={layers} />
               </group>
             </Canvas>
           </SafeWebGL>
@@ -258,13 +315,15 @@ export function Scene({ design, room }: { design: Config; room: boolean }) {
       />
       <div className="scene-top">
         <span>
-          {src
-            ? 'Your room · visual estimate'
-            : room && !lite
-              ? 'Studio apartment'
-              : lite
-                ? '360° · Lite'
-                : '360° Studio'}
+          {layers
+            ? 'Exploded view'
+            : src
+              ? 'Your room · visual estimate'
+              : room && !lite
+                ? 'Studio apartment'
+                : lite
+                  ? '360° · Lite'
+                  : '360° Studio'}
         </span>
         <button
           title={full ? 'Exit full view' : 'Full view'}
@@ -275,7 +334,25 @@ export function Scene({ design, room }: { design: Config; room: boolean }) {
         </button>
       </div>
       <div className="scene-tools">
-        <small>{error || (mode === 'move' ? 'Drag to place' : 'Drag to rotate')}</small>
+        {layers ? (
+          <div className="layer-slider">
+            <button onClick={() => animate(0)}>Together</button>
+            <input
+              aria-label="Layer separation"
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(spread * 100)}
+              onChange={(e) => {
+                cancelAnimationFrame(animation.current)
+                expandParts(+e.target.value / 100)
+              }}
+            />
+            <button onClick={() => animate(1)}>Apart</button>
+          </div>
+        ) : (
+          <small>{error || (mode === 'move' ? 'Drag to place' : 'Drag to rotate')}</small>
+        )}
         <div className="toolstrip">
           {room && (
             <>

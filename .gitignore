@@ -11,3 +11,4 @@ tmp/
 .cache/
 next-env.d.ts
 assets/
+public/vision/scan.js

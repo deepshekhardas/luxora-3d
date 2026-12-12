@@ -4,7 +4,17 @@ const pi = Math.PI,
   tau = pi * 2
 const pow = (n: number, e: number) => Math.sign(n) * Math.pow(Math.abs(n), e)
 type Point = [number, number, number, number?]
-export type Part = { geo: BufferGeometry; surface: 'cloth' | 'wood' | 'welt' }
+export type Layer = 'base' | 'core' | 'cushion' | 'back'
+export type Part = { geo: BufferGeometry; surface: 'cloth' | 'wood' | 'welt'; layer: Layer }
+export function separate(layer: Layer, amount: number, stool: boolean): [number, number, number] {
+  const [y, z] = {
+    base: [-0.13, 0],
+    core: [0.027, 0],
+    cushion: [stool ? 0.39 : 0.35, 0.065],
+    back: [0.77, -0.15],
+  }[layer]
+  return [0, (y - (stool ? 0.13 : 0.31)) * amount, z * amount]
+}
 // All coordinates are in metres. The same meshes feed the interactive shop and film.
 function surface(uSteps: number, vSteps: number, fn: (u: number, v: number) => Point) {
   const pos: number[] = [],
@@ -44,7 +54,7 @@ function surface(uSteps: number, vSteps: number, fn: (u: number, v: number) => P
   }
   return g
 }
-export function sculpt(config: Config, low = false): Part[] {
+export function sculpt(config: Config, low = false, construction = false): Part[] {
   const [w, d, h] = dims(config).map((n) => n / 100)
   const stool = config.piece === 2,
     sofa = config.piece === 1
@@ -59,6 +69,7 @@ export function sculpt(config: Config, low = false): Part[] {
     form: number,
     roll: number,
     wood = false,
+    core = false,
   ) => {
     const rim = (u: number, v: number): Point => {
       const a = tau * u,
@@ -74,7 +85,11 @@ export function sculpt(config: Config, low = false): Part[] {
           : 0
       return [x, y, z + zoffset, Math.max(0.38, shade - tuck)]
     }
-    parts.push({ geo: surface(steps, low ? 24 : 54, rim), surface: wood ? 'wood' : 'cloth' })
+    parts.push({
+      geo: surface(steps, low ? 24 : 54, rim),
+      surface: wood ? 'wood' : 'cloth',
+      layer: core ? 'core' : wood ? 'base' : 'cushion',
+    })
     if (!wood) {
       const welt = surface(steps, 8, (u, v) => {
         const [x, y, z] = rim(u, 0.66),
@@ -88,7 +103,7 @@ export function sculpt(config: Config, low = false): Part[] {
           0.79,
         ]
       })
-      parts.push({ geo: welt, surface: 'welt' })
+      parts.push({ geo: welt, surface: 'welt', layer: 'cushion' })
     }
   }
   disc(
@@ -101,6 +116,18 @@ export function sculpt(config: Config, low = false): Part[] {
     0.13,
     true,
   )
+  if (construction)
+    disc(
+      w * (stool ? 0.69 : 0.64),
+      d * 0.62,
+      stool ? 0 : d * 0.09,
+      0.088,
+      0.166,
+      sofa ? 0.44 : 0.87,
+      0.18,
+      true,
+      true,
+    )
   if (stool) disc(w, d, 0, 0.034, h, 0.94, 0.49)
   else {
     const r = sofa ? 0.119 : 0.104
@@ -146,7 +173,7 @@ export function sculpt(config: Config, low = false): Part[] {
         0.75 + 0.22 * q - 0.17 * Math.max(0, -Math.cos(a)) * (1 - q) - inset * 75,
       ]
     }
-    parts.push({ geo: surface(low ? 32 : 72, low ? 80 : 188, curve), surface: 'cloth' })
+    parts.push({ geo: surface(low ? 32 : 72, low ? 80 : 188, curve), surface: 'cloth', layer: 'back' })
   }
   return parts
 }

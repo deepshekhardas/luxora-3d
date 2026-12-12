@@ -1,4 +1,6 @@
-# LUXORA · The Form Collection
+# LUXORA 2.0 · The Immersive Edition
+
+[Enter the Aurelia Interiors demo](https://luxora-atelier-3d.vercel.app/#tour/1-1-0-0?for=Aurelia+Interiors&tone=465645) · [Make over a room](https://luxora-atelier-3d.vercel.app/#makeover) · [Explore the layers](https://luxora-atelier-3d.vercel.app/#layers/0-1-0-1) · [Create a client link](https://luxora-atelier-3d.vercel.app/#invite)
 
 [Open the interactive showroom](https://luxora-atelier-3d.vercel.app/) · [Customize Luma](https://luxora-atelier-3d.vercel.app/#design/0-0-0-0) · [Place a sofa](https://luxora-atelier-3d.vercel.app/#room/1-1-0-0) · [Technical case study](CASE-STUDY.md)
 
@@ -9,6 +11,14 @@
 An independent portfolio project by Deepshekhar Das. Explore three sculptural seating designs, six upholstery finishes, three base woods and three widths per piece. The studio renders all 162 combinations from dimensions and material parameters.
 
 ## Try a two-minute walkthrough
+
+Start with **Enter showroom**. The camera travels through the apartment entrance toward the selected piece. Skip or replay the sequence, switch lighting, drag to look around and use WASD, arrows or the on-screen pad to walk. Select a waypoint to glide to the chair, sofa or ottoman. Each plus sign opens that design. The camera switches directly to the destination when reduced motion is enabled.
+
+In **AI room makeover**, use the sample apartment or choose a JPEG, PNG or WebP photo with clear floor space. A local DeepLab model estimates the open area. Compare the before and after views, try three finishes, adjust the position and save a JPEG. The composition uses the same 3D designs you can shop. It keeps existing objects and does not infer measured dimensions. The model runs in a WebAssembly worker built by `scripts/vision.mjs`. Its sample prediction is cached. A manual placement fallback is available if analysis fails.
+
+**Client links** creates a personalized URL with a brand name, accent, featured piece and optional compact WebP logo. The URL fragment carries that information. Anyone with the link can see it. Use public brand details only. The link never includes the room photo, bag, account, inventory or payment information. Aurelia Interiors is an illustrative client.
+
+**Exploded view** animates the upholstered shell, seat, illustrative support core and wood base separately. Drag the separation slider while rotating the piece. The demonstration geometry is illustrative.
 
 1. Open Luma, select Cognac velvet and change the width to 108 cm. With smoked walnut the unit price becomes $1,830.
 2. Save the combination. Drag to orbit, use zoom, then open the room studio. In Move mode, drag to place the piece. In Rotate mode, drag to turn it. Select Photo to preview it over a local room image. Placement is illustrative. The image stays on your device.
@@ -59,5 +69,7 @@ Register a signed endpoint at `/api/stripe` for `checkout.session.completed`, `c
 The site is a sample storefront. Each visitor manages an isolated inventory with an HTTP-only cookie. The bag and shortlist live in browser storage. The shop uses a fixed sample destination and USD pricing. No real commerce, customer accounts, tax calculation, carrier, refund or email service is enabled. The recommendation engine runs locally. It does not call a generative AI service. The room tool does not measure physical dimensions from an image.
 
 ## Credits
+
+The room model is TensorFlow DeepLab MobileNet V2 for ADE20K. Its Apache 2.0 license and model provenance are in [public/vision](public/vision/NOTICE.md). The website bundles its WebAssembly and model files during the prebuild step. Run the npm scripts so that the worker is generated.
 
 Product campaign imagery was generated for this project. Custom Three.js geometry, software rendering, motion sequence and soundtrack were built for LUXORA. Cormorant Garamond and Manrope use the SIL Open Font License. Dependencies and their licenses are recorded through npm. See [design notes](DESIGN.md).

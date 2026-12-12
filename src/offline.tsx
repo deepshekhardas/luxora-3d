@@ -3,4 +3,5 @@ import Shop from './Shop'
 import './base.css'
 import './atelier.css'
 import './small.css'
+import './immersive.css'
 createRoot(document.getElementById('root')!).render(<Shop />)

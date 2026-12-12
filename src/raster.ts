@@ -1,8 +1,8 @@
-import { sculpt } from './forms.ts'
+import { sculpt, separate } from './forms.ts'
 import { type Config, dims, woods, fabrics } from './catalog.ts'
 // Orthographic software rasterizer for saved-design previews, video and browsers without WebGL.
-export function model(c: Config) {
-  const parts = sculpt(c, true)
+export function model(c: Config, construction = false) {
+  const parts = sculpt(c, true, construction)
   const [w, d, h] = dims(c).map((v) => v / 100)
   return function draw(
     width: number,
@@ -12,8 +12,13 @@ export function model(c: Config) {
     zoom = 1,
     f = c.fabric,
     wood = c.wood,
+    spread = 0,
   ) {
-    const scale = Math.min(width / (Math.hypot(w, d) * 1.08), (height / (h + 0.42 * d)) * 0.91) * zoom
+    const scale =
+      Math.min(
+        width / (Math.hypot(w, d) * 1.08),
+        (height / (h + 0.42 * d + spread * (c.piece === 2 ? 0.56 : 1.03))) * 0.91,
+      ) * zoom
     const depth = new Float32Array(width * height).fill(-1e8),
       image = new Uint8ClampedArray(width * height * 4)
     const co = Math.cos(yaw),
@@ -21,7 +26,8 @@ export function model(c: Config) {
       cp = Math.cos(tilt),
       sp = Math.sin(tilt)
     let seed = 1099
-    for (const { geo, surface } of parts) {
+    for (const { geo, surface, layer } of parts) {
+      const [, dy, dz] = separate(layer, spread, c.piece === 2)
       const a = geo.getAttribute('position'),
         n = geo.getAttribute('normal'),
         color = geo.getAttribute('color'),
@@ -34,8 +40,8 @@ export function model(c: Config) {
       const v = new Float32Array(a.count * 4)
       for (let i = 0; i < a.count; i++) {
         const x = a.getX(i),
-          y = a.getY(i) - h * 0.47,
-          z = a.getZ(i),
+          y = a.getY(i) - h * 0.47 + dy,
+          z = a.getZ(i) + dz,
           z0 = z * co - x * si
         const nx = n.getX(i),
           ny = n.getY(i),

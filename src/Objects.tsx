@@ -1,5 +1,5 @@
 import { useMemo, useEffect } from 'react'
-import { sculpt } from './forms'
+import { sculpt, separate } from './forms'
 import { pattern } from './materials'
 import { type Config, dims, woods, fabrics } from './catalog'
 import { DoubleSide, Color } from 'three'
@@ -20,8 +20,16 @@ function Pool({ width, depth, soft = false }: { width: number; depth: number; so
     </mesh>
   )
 }
-export function Piece({ design: c }: { design: Config }) {
-  const parts = useMemo(() => sculpt(c), [c.piece, c.size])
+export function Piece({
+  design: c,
+  spread = 0,
+  construction = false,
+}: {
+  design: Config
+  spread?: number
+  construction?: boolean
+}) {
+  const parts = useMemo(() => sculpt(c, false, construction), [c.piece, c.size, construction])
   useEffect(
     () => () => {
       for (const part of parts) part.geo.dispose()
@@ -33,13 +41,21 @@ export function Piece({ design: c }: { design: Config }) {
   const size = dims(c)
   return (
     <>
-      <Pool width={size[0] / 100} depth={size[1] / 100} soft />
-      <Pool width={size[0] / 100} depth={size[1] / 100} />
-      {parts.map(({ geo, surface }, i) => {
+      <group position={separate('base', spread, c.piece === 2)}>
+        <Pool width={size[0] / 100} depth={size[1] / 100} soft />
+        <Pool width={size[0] / 100} depth={size[1] / 100} />
+      </group>
+      {parts.map(({ geo, surface, layer }, i) => {
         const wood = surface === 'wood',
           t = pattern(wood ? 'wood' : f.type)
         return (
-          <mesh key={i} geometry={geo} castShadow receiveShadow>
+          <mesh
+            key={i}
+            position={separate(layer, spread, c.piece === 2)}
+            geometry={geo}
+            castShadow
+            receiveShadow
+          >
             <meshPhysicalMaterial
               color={new Color(wood ? w.tone : f.tone).multiplyScalar(1.26)}
               map={t}
@@ -58,7 +74,7 @@ export function Piece({ design: c }: { design: Config }) {
     </>
   )
 }
-function Box({
+export function Box({
   pos,
   dim,
   col,

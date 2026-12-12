@@ -16,12 +16,16 @@ const packet = await build({
 const js = packet.outputFiles.find((f) => f.path.endsWith('.js')).text
 const css = packet.outputFiles.find((f) => f.path.endsWith('.css')).text
 const images = await Promise.all(
-  ['luma', 'sera', 'mira'].map(
+  ['luma', 'sera', 'mira', 'salon'].map(
     async (k) =>
       'data:image/webp;base64,' + (await readFile('public/' + k + '.webp')).toString('base64'),
   ),
 )
-const licenses = []
+const licenses = [
+  await readFile('public/vision/NOTICE.md', 'utf8'),
+  await readFile('public/vision/LICENSE.txt', 'utf8'),
+]
+const worker = (await readFile('public/vision/scan.js')).toString('base64')
 for (const name of [
   'three',
   'react',
@@ -50,5 +54,9 @@ for (const name of [
 }
 await mkdir('dist', { recursive: true })
 const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="offline" content="true"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LUXORA — The Form Collection</title><style>${css}</style></head><body><div id="root"></div><script>globalThis.luxArt=${JSON.stringify(images)};${js.replace(/<\/script/gi, '<\\/script')}</script><!--${licenses.join('\n').replaceAll('--', '- -')}--></body></html>`
-await writeFile('dist/Luxora.html', doc)
-console.log('Offline bundle', Buffer.byteLength(doc), 'bytes')
+const standalone = doc.replace(
+  '<script>globalThis.luxArt=',
+  '<script>globalThis.luxWorker="' + worker + '";globalThis.luxArt=',
+)
+await writeFile('dist/Luxora.html', standalone)
+console.log('Offline bundle', Buffer.byteLength(standalone), 'bytes')

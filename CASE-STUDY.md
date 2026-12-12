@@ -22,6 +22,10 @@ A directional light and hemisphere light distinguish silhouettes and surface res
 
 ## From configuration to checkout
 
+The immersive edition adds an [apartment walkthrough](https://luxora-atelier-3d.vercel.app/#tour/1-1-0-0?for=Aurelia+Interiors&tone=465645). Camera coordinates, collision bounds, projected product links and furniture positions share the same room coordinates. Each product opens in the configurator with its selected options. An [exploded view](https://luxora-atelier-3d.vercel.app/#layers/0-1-0-1) separates the visible layers and reveals an illustrative support core.
+
+For the [room makeover](https://luxora-atelier-3d.vercel.app/#makeover), the browser runs a quantized semantic segmentation model in a worker. The placement algorithm scores contiguous floor and rug spans, checks support above and below each span, and favours an open area near the centre. Wall and floor colour influence the first palette. A masked wall tint, a rug, shadows and product renders are composited locally. The visitor can override scale and placement, compare the result against the original and save the composition. A crowded room can require manual adjustment.
+
 | Step | Implementation |
 | --- | --- |
 | Discover | Three campaign images, a product selector, a fabric library and a local catalogue assistant |

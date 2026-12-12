@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import '../src/base.css'
 import '../src/atelier.css'
 import '../src/small.css'
+import '../src/immersive.css'
 export const metadata: Metadata = {
   title: 'LUXORA — The Form Collection',
   description:

@@ -6,6 +6,9 @@ import { Campaign, Collection, Header, Logo, Materials, Studio } from './Showroo
 import { Bag, Orders, Checkout } from './Commerce'
 import { advise } from './advisor'
 import { Preview } from './Scene'
+import { Invitation, Seal } from './Invitation'
+import { Tour } from './Tour'
+import { Makeover } from './Makeover'
 import { type Config } from './catalog'
 function Guide() {
   const { go, saved, design } = useShop()
@@ -125,6 +128,10 @@ function Drawer() {
             {(
               [
                 ['home', 'Home'],
+                ['tour', 'Virtual showroom'],
+                ['makeover', 'AI room makeover'],
+                ['layers', 'Exploded view'],
+                ['invite', 'Client links'],
                 ['collection', 'Collection'],
                 ['design', 'Customize in 3D'],
                 ['room', 'Room studio'],
@@ -168,6 +175,7 @@ function Footer() {
     <footer>
       <Logo />
       <nav aria-label="More from Luxora">
+        <button onClick={() => go('invite')}>Client links</button>
         <button onClick={() => go('orders')}>Orders & stock</button>
         <button onClick={() => open('info')}>About</button>
         <button onClick={() => open('advisor')}>Ask Lumi</button>
@@ -178,11 +186,15 @@ function Footer() {
 }
 export default function Shop() {
   const value = useStudio(),
-    { page, panel, notice } = value
+    { page, panel, notice, guest, go } = value
   useEffect(() => {
     document.title =
-      'LUXORA — ' +
+      (guest.name ? guest.name + ' × LUXORA — ' : 'LUXORA — ') +
       {
+        layers: 'Exploded view',
+        tour: 'Virtual showroom',
+        invite: 'Create a client link',
+        makeover: 'AI room makeover',
         home: 'The Form Collection',
         collection: 'Collection',
         design: '3D Studio',
@@ -191,7 +203,7 @@ export default function Shop() {
         orders: 'Orders',
         checkout: 'Checkout',
       }[page]
-  }, [page])
+  }, [page, guest.name])
   return (
     <AppContext.Provider value={value}>
       <a
@@ -205,15 +217,30 @@ export default function Shop() {
         Skip to content
       </a>
       <Header />
+      {guest.name && page !== 'tour' && page !== 'invite' && (
+        <div className="client-ribbon">
+          <Seal guest={guest} />
+          <span>Selected for {guest.name}</span>
+          <button onClick={() => go('tour')}>
+            Showroom <ArrowUpRight />
+          </button>
+        </div>
+      )}
       <main id="content" key={page} tabIndex={-1}>
-        {page === 'home' ? (
+        {page === 'invite' ? (
+          <Invitation />
+        ) : page === 'tour' ? (
+          <Tour />
+        ) : page === 'makeover' ? (
+          <Makeover />
+        ) : page === 'home' ? (
           <Campaign />
         ) : page === 'collection' ? (
           <Collection />
         ) : page === 'materials' ? (
           <Materials />
-        ) : page === 'room' || page === 'design' ? (
-          <Studio room={page === 'room'} />
+        ) : page === 'room' || page === 'design' || page === 'layers' ? (
+          <Studio room={page === 'room'} layers={page === 'layers'} />
         ) : page === 'checkout' ? (
           <Checkout />
         ) : (
