@@ -11,6 +11,14 @@ import {
   type Store,
 } from './catalog'
 import { blank, guestFrom, fragment, type Page } from './guest'
+import {
+  readAttempt,
+  saveAttempt,
+  samePurchase,
+  subtractPurchase,
+  type Attempt,
+  type Purchase,
+} from './checkout'
 export type { Page } from './guest'
 type Panel = 'bag' | 'wishlist' | 'menu' | 'advisor' | 'info' | null
 function pageFromURL(): Page {
@@ -46,6 +54,8 @@ function save(k: string, v: unknown) {
 }
 export function useStudio() {
   const [guest, setGuest] = useState(blank)
+  const [roomPhoto, setRoomPhoto] = useState('')
+  const [tourEntry, setTourEntry] = useState(0)
   const [page, pageSet] = useState<Page>('home'),
     [design, setDesign] = useState<Config>(defaults()),
     [feature, setFeature] = useState(0)
@@ -63,8 +73,26 @@ export function useStudio() {
     [white, upgrade] = useState(false)
   const gate = useRef(false),
     current = useRef(store),
+    pending = useRef<Attempt | null>(null),
     requests = useRef(0)
-  const offline = () => location.protocol === 'file:' || !!document.querySelector('meta[name=offline]')
+  function remember(attempt: Attempt | null) {
+    pending.current = attempt
+    saveAttempt(attempt)
+  }
+  function reconcile(state: Store) {
+    const attempt = pending.current
+    if (!attempt) return
+    const order = state.orders.find((o) => o.id === attempt.id)
+    if (!order || order.status === 'Pending') return
+    remember(null)
+    if (order.status === 'Cancelled') return
+    confirm(order.id)
+    setBag((old) => subtractPurchase(old, order.lines))
+    upgrade(false)
+    return order
+  }
+  const offline = () =>
+    location.protocol === 'file:' || !!document.querySelector('meta[name=offline]')
   function go(to: Page, c?: Config) {
     open(null)
     if (c) {
@@ -114,6 +142,11 @@ export function useStudio() {
       enable(result.stripe)
       connect(true)
       setError('')
+      if (body?.action !== 'reset') {
+        const completed = reconcile(result.store)
+        if (completed && !body && !gate.current && pageFromURL() === 'checkout')
+          location.hash = fragment('orders', defaults(), guestFrom(location.hash))
+      }
     }
     return result
   }
@@ -124,10 +157,23 @@ export function useStudio() {
         connect(false)
       })
   }
+  useEffect(
+    () => () => {
+      if (roomPhoto) URL.revokeObjectURL(roomPhoto)
+    },
+    [roomPhoto],
+  )
   useEffect(() => {
+    let presentation = ''
     function navigate() {
       const to = pageFromURL()
-      setGuest(guestFrom(location.hash))
+      const nextGuest = guestFrom(location.hash)
+      const identity = fragment('orders', defaults(), nextGuest)
+      if (presentation && presentation !== identity) setRoomPhoto('')
+      presentation = identity
+      setGuest(nextGuest)
+      // Only navigation starts a new tour. Waypoints update history in place.
+      if (to === 'tour') setTourEntry((n) => n + 1)
       const item = parse(location.hash.split('?')[0].split('/')[1] || '')
       if (['design', 'room', 'layers', 'tour', 'makeover'].includes(to) && item) {
         setDesign(item)
@@ -149,12 +195,17 @@ export function useStudio() {
           .filter((x): x is Config => x !== null)
           .slice(0, 30),
       )
+    pending.current = readAttempt()
+    if (pending.current) upgrade(pending.current.white)
     const params = new URLSearchParams(location.search)
     const id = params.get('paid') || params.get('cancel')
     if (id && /^[a-f0-9]{16}$/.test(id)) {
       confirm(id)
       if (params.has('cancel')) tell('Payment cancelled. Release the reservation from Orders.')
-      history.replaceState(null, '', location.pathname + '#orders')
+      const attempt = pending.current
+      const branding =
+        attempt?.action === 'reserve' && attempt.id === id ? guestFrom(attempt.returnTo) : blank
+      history.replaceState(null, '', location.pathname + fragment('orders', defaults(), branding))
     }
     navigate()
     ready(true)
@@ -179,16 +230,8 @@ export function useStudio() {
     }
   }, [notice])
   const active = store.orders.find((o) => o.id === receipt)
-  const cleared = useRef('')
   useEffect(() => {
     if (page !== 'orders' || !active || active.method !== 'Stripe test') return
-    if (active.status === 'Confirmed' && cleared.current !== receipt) {
-      cleared.current = receipt
-      setBag((old) =>
-        old.filter((x) => !active.lines.some((c) => code(x) === code(c) && c.qty === x.qty)),
-      )
-      return
-    }
     if (active.status === 'Pending') {
       let n = 0
       const timer = setInterval(() => {
@@ -204,18 +247,50 @@ export function useStudio() {
     lock(true)
     setError('')
     try {
+      const { action } = body
+      if (action === 'buy' || action === 'reserve') {
+        const purchase: Purchase = { action, lines: bag, white }
+        const previous = pending.current
+        if (previous) {
+          // A dropped response can leave an order on the server. Read it
+          // before deciding whether to retry, resume or start over.
+          const { store: latest } = await sync()
+          const prior = latest.orders.find((o) => o.id === previous.id)
+          if (prior && prior.status !== 'Cancelled' && prior.status !== 'Pending') {
+            go('orders')
+            return
+          }
+          if (prior?.status === 'Pending' && !samePurchase(previous, purchase)) {
+            go('orders')
+            tell('Release your existing reservation before changing checkout.')
+            return
+          }
+        }
+        const attempt = pending.current
+        const id =
+          attempt && samePurchase(attempt, purchase)
+            ? attempt.id
+            : crypto.randomUUID().replaceAll('-', '').slice(0, 16)
+        remember({ ...purchase, id, returnTo: fragment('orders', design, guest) })
+        body = { ...purchase, id }
+      }
       const response = await sync(body)
       if (response.url) {
         location.assign(response.url)
         return
       }
-      if (body.action === 'buy') {
-        confirm(String(body.id))
-        setBag([])
-        upgrade(false)
+      if (action === 'buy' || action === 'reserve') {
+        const order = response.store.orders.find((o) => o.id === body.id)
+        if (!order || order.status === 'Cancelled' || order.status === 'Pending')
+          throw Error('Checkout did not complete. Review your orders and try again.')
         go('orders')
       }
-      if (body.action === 'reset') confirm('')
+      if (action === 'reset') {
+        remember(null)
+        setRoomPhoto('')
+        confirm('')
+        upgrade(false)
+      }
     } catch (e) {
       const s = e instanceof Error ? e.message : 'Please retry.'
       setError(s)
@@ -236,10 +311,12 @@ export function useStudio() {
       setBag(remaining)
       return
     }
+    const previous = bag.find((x) => code(x) === code(c))?.qty || 0
     if (
-      qty > 12 ||
-      remaining.filter((x) => c.piece === x.piece).reduce((n, x) => n + x.qty, qty) >
-        store.stock[c.piece]
+      qty > previous &&
+      (qty > 12 ||
+        remaining.filter((x) => c.piece === x.piece).reduce((n, x) => n + x.qty, qty) >
+          store.stock[c.piece])
     ) {
       tell('No more units available.')
       return
@@ -260,6 +337,9 @@ export function useStudio() {
   }
   return {
     guest,
+    roomPhoto,
+    setRoomPhoto,
+    tourEntry,
     page,
     design,
     feature,
@@ -278,6 +358,7 @@ export function useStudio() {
     store,
     online,
     busy,
+    attempt: pending.current,
     stripe,
     syncError,
     refresh,

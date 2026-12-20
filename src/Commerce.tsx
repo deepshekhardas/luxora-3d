@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
+import { samePurchase } from './checkout'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -132,20 +133,35 @@ export function Bag({ wishlist = false }: { wishlist?: boolean }) {
   )
 }
 export function Checkout() {
-  const { go, bag, store, white, upgrade, open, online, stripe, mutate, busy, syncError, refresh } =
-    useShop()
-  const [method, pay] = useState('buy'),
+  const {
+    go,
+    bag,
+    store,
+    white,
+    upgrade,
+    open,
+    online,
+    stripe,
+    mutate,
+    busy,
+    syncError,
+    refresh,
+    attempt,
+  } = useShop()
+  const [method, pay] = useState<string>(attempt?.action || 'buy'),
     [declined, show] = useState(false)
-  const id = useRef(''),
-    hash = JSON.stringify([bag, white, method])
-  useEffect(() => {
-    id.current = crypto.randomUUID().replaceAll('-', '').slice(0, 16)
-  }, [hash])
   if (!bag.length) return <Empty text="Your bag is empty." />
-  const missing = pieces.findIndex(
-    (_, i) => bag.filter((l) => l.piece === i).reduce((s, l) => s + l.qty, 0) > store.stock[i],
-  )
   const useStripe = method === 'reserve' && stripe
+  const held =
+    useStripe &&
+    attempt &&
+    samePurchase(attempt, { action: 'reserve', lines: bag, white }) &&
+    store.orders.some((o) => o.id === attempt.id && o.status === 'Pending')
+  const missing = held
+    ? -1
+    : pieces.findIndex(
+        (_, i) => bag.filter((l) => l.piece === i).reduce((s, l) => s + l.qty, 0) > store.stock[i],
+      )
   return (
     <section className="spread checkout">
       <button className="tiny" onClick={() => open('bag')}>
@@ -257,7 +273,7 @@ export function Checkout() {
                 show(true)
                 return
               }
-              void mutate({ action: useStripe ? 'reserve' : 'buy', id: id.current, white, lines: bag })
+              void mutate({ action: useStripe ? 'reserve' : 'buy' })
             }}
           >
             <LockKeyhole />

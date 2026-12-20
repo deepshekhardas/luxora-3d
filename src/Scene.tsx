@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { dims, pieces, type Config } from './catalog'
+import { useShop } from './store'
 import { Interior, Piece } from './Objects'
 import { model } from './raster'
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))
@@ -92,7 +93,9 @@ export function Preview({
     img.data.set(geometry(w, h, pose.yaw, pose.pitch, pose.zoom, design.fabric, design.wood, spread))
     ctx.putImageData(img, 0, 0)
   }, [geometry, design, pose, spread])
-  return <canvas ref={ref} className="rendered" aria-label={pieces[design.piece].title + ' preview'} />
+  return (
+    <canvas ref={ref} className="rendered" aria-label={pieces[design.piece].title + ' preview'} />
+  )
 }
 export class SafeWebGL extends Component<
   { children: ReactNode; fallback: ReactNode },
@@ -139,8 +142,9 @@ export function Scene({
   const [mode, modeSet] = useState(room ? 'move' : 'orbit'),
     [dark, nights] = useState(false),
     [full, expand] = useState(false)
-  const [src, photo] = useState(''),
-    [error, warn] = useState(''),
+  const { roomPhoto, setRoomPhoto: photo } = useShop()
+  const src = room ? roomPhoto : ''
+  const [error, warn] = useState(''),
     [lite, fallback] = useState(() => typeof WebGL2RenderingContext === 'undefined')
   const uploader = useRef<HTMLInputElement>(null)
   const drag = useRef<{ x: number; y: number; p: Pose } | null>(null)
@@ -154,12 +158,6 @@ export function Scene({
       next.z = clamp(next.z, -1, 1)
       return next
     })
-  useEffect(
-    () => () => {
-      if (src) URL.revokeObjectURL(src)
-    },
-    [src],
-  )
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') expand(false)

@@ -412,16 +412,17 @@ function Choices({ wood = false }: { wood?: boolean }) {
 }
 export function Studio({ room = false, layers = false }: { room?: boolean; layers?: boolean }) {
   const { design: c, go, add, customize, store, open, saved, tell, guest } = useShop()
-  const [link, display] = useState('')
+  const [manualCopy, display] = useState(false)
+  const url = site + fragment(room ? 'room' : layers ? 'layers' : 'design', c, guest)
   const p = pieces[c.piece],
     match = complement(c, saved)
   async function share() {
-    const url = site + fragment(room ? 'room' : layers ? 'layers' : 'design', c, guest)
     try {
       await navigator.clipboard.writeText(url)
+      display(false)
       tell('Design link copied')
     } catch {
-      display(url)
+      display(true)
     }
   }
   return (
@@ -453,8 +454,13 @@ export function Studio({ room = false, layers = false }: { room?: boolean; layer
               <Save c={c} />
             </div>
           </div>
-          {link && (
-            <input aria-label="Design URL" readOnly onFocus={(e) => e.target.select()} value={link} />
+          {manualCopy && (
+            <input
+              aria-label="Design URL"
+              readOnly
+              onFocus={(e) => e.target.select()}
+              value={url}
+            />
           )}
           <div className="row title">
             <h1>{p.name}</h1>

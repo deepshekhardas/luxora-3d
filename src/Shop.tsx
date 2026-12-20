@@ -230,7 +230,7 @@ export default function Shop() {
         {page === 'invite' ? (
           <Invitation />
         ) : page === 'tour' ? (
-          <Tour />
+          <Tour key={value.tourEntry} />
         ) : page === 'makeover' ? (
           <Makeover />
         ) : page === 'home' ? (

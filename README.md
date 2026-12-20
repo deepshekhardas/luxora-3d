@@ -46,6 +46,10 @@ npm run build
 
 The offline build writes `dist/Luxora.html` and supports browser-local selection, orders and inventory without network access. Stripe and the server adapters are disabled there. Running `npm run film` with FFmpeg on PATH renders a 60-second H.264 product film and a synthesized score. `node scripts/film.mjs --proof` renders a contact sheet.
 
+The checkout keeps an unresolved attempt in the current tab so a retry can check order history first. A confirmation removes only the quantities purchased. Client branding is restored locally when the matching payment returns. Room studio and AI makeover share a temporary local photo until you replace or remove it, switch presentations, reset the demo or reload. The bag and saved designs persist in this browser.
+
+Run `node --test tests/regression.test.mjs` to check checkout interruptions, simulated payment returns, inventory changes, photo handling, tour navigation, sharing and Lumi recommendations. These tests use a temporary local order store and a simulated checkout provider.
+
 On the hosted site, select **Watch film** to launch the captioned player. The video loads on demand and is distributed separately from the offline HTML. The generated film is written to `dist/Luxora-Film.mp4`. Replace the copy in `public/` to publish a new cut.
 
 GitHub Actions also runs `node --test tests/postgres.integration.mjs` on a disposable PostgreSQL 17 service. The integration test expects a local `DATABASE_URL` for the dedicated database `luxora_ci`. It checks simultaneous orders, retries after JSONB storage, transaction rollback and separate guest sessions.

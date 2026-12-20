@@ -8,9 +8,8 @@ import { processRoom, stage, type Photo } from './room-art'
 import sample from './salon-map.json'
 
 export function Makeover() {
-  const { go, design } = useShop()
-  const [source, setSource] = useState(''),
-    [photo, show] = useState<Photo | null>(null),
+  const { go, design, roomPhoto: source, setRoomPhoto: setSource } = useShop()
+  const [photo, show] = useState<Photo | null>(null),
     [error, warn] = useState(''),
     [busy, setBusy] = useState(true),
     [failed, setFailed] = useState(false)
@@ -49,10 +48,7 @@ export function Makeover() {
           setBusy(false)
         }
       })
-    return () => {
-      ctl.abort()
-      if (source) URL.revokeObjectURL(source)
-    }
+    return () => ctl.abort()
   }, [source])
   useEffect(() => {
     if (!photo || !image.current) return

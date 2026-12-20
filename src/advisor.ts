@@ -1,4 +1,15 @@
-import { pieces, fabrics, woods, defaults, price, usd, label, code, type Config } from './catalog.ts'
+import {
+  pieces,
+  fabrics,
+  woods,
+  defaults,
+  dims,
+  price,
+  usd,
+  label,
+  code,
+  type Config,
+} from './catalog.ts'
 const words = (q: string): string[] =>
   q
     .toLowerCase()
@@ -31,40 +42,54 @@ export function advise(q: string, current: Config, saved: Config[]) {
     }
   if (/\b(care|clean|wash)\b/.test(lower))
     return { answer: fabrics[current.fabric].name + ' · ' + fabrics[current.fabric].detail }
-  if (/\b(size|width|depth|height|dimensions)\b/.test(lower) && !/\d/.test(lower))
+  const named = pieces.findIndex((p) => tokens.includes(p.slug))
+  const piece =
+    named >= 0
+      ? named
+      : [
+          ['chair', 'armchair'],
+          ['sofa', 'loveseat', 'couch'],
+          ['ottoman', 'footstool', 'pouf', 'stool'],
+        ].findIndex((names) => names.some((n) => tokens.includes(n)))
+  if (
+    /\b(size|widths?|depth|height|dimensions|how (?:wide|tall|deep))\b/.test(lower) &&
+    !/\d/.test(lower)
+  ) {
+    const design = piece < 0 || piece === current.piece ? current : defaults(piece)
+    const item = pieces[design.piece]
+    const [width, depth, height] = dims(design)
     return {
       answer:
-        pieces[current.piece].name +
-        ' comes in widths of ' +
-        pieces[current.piece].widths.join(', ') +
-        ' cm. Open the design studio to check its depth and seat height.',
-      design: current,
+        `${item.name} comes in widths of ${item.widths.join(', ')} cm. ` +
+        `The ${width} cm model is ${depth} cm deep and ${height} cm tall, with a seat height of ${item.seat} cm.`,
+      design,
     }
+  }
+  // Remove physical dimensions before reading prices. A seating count like
+  // "for 2" is not a price, even when it precedes an explicit budget.
+  const money = lower.replace(/\d+(?:\.\d+)?\s*cm\b/g, ' ')
   const budget = Number(
-    lower
-      .replace(/\d+\s*cm/g, '')
-      .match(/(?:under|below|budget|less than|up to|max(?:imum)?|for)\s*\$?\s*(\d+)|\$\s*(\d+)/)
-      ?.slice(1)
-      .find(Boolean) ?? Infinity,
+    money.match(/\$\s*(\d+(?:\.\d+)?)/)?.[1] ??
+      money.match(
+        /\b(?:under|below|budget(?: of)?|less than|up to|max(?:imum)?)\s*(\d+(?:\.\d+)?)/,
+      )?.[1] ??
+      money.match(/\bfor\s+(\d{3,})\b/)?.[1] ??
+      Infinity,
   )
-  const maxWidth = Number(lower.match(/(\d+)\s*cm/)?.[1] ?? Infinity)
-  const piece = pieces.findIndex((p, i) =>
-    [
-      p.slug,
-      ...[
-        ['chair', 'armchair'],
-        ['sofa', 'loveseat', 'couch'],
-        ['ottoman', 'footstool', 'pouf', 'stool'],
-      ][i],
-    ].some((n) => tokens.includes(n)),
-  )
+  const measurement = lower.match(/(\d+(?:\.\d+)?)\s*cm\b/)
+  const width = measurement ? Number(measurement[1]) : undefined
+  const limit =
+    measurement &&
+    /\b(?:under|below|less than|up to|max(?:imum)?|at most|no wider than|fits? (?:in|within))\s*(?:a\s+)?$/.test(
+      lower.slice(0, measurement.index),
+    )
   const fabric = fabrics.findIndex((f) => tokens.includes(f.name.toLowerCase()))
   const type = fabrics.find((f) => tokens.includes(words(f.type)[0]))?.type
   const wood = woods.findIndex((w) => words(w.name).some((n) => tokens.includes(n)))
   if (
     !tokens.some((t) => idf.has(t)) &&
     budget === Infinity &&
-    maxWidth === Infinity &&
+    width === undefined &&
     wood < 0 &&
     !/\b(suggest|recommend|match|pair|something|show)\b/.test(lower)
   )
@@ -80,14 +105,14 @@ export function advise(q: string, current: Config, saved: Config[]) {
         (type && fabrics[d.fabric].type !== type)
       )
         return []
-      const woodId =
-        wood >= 0
-          ? wood
-          : price({ ...defaults(d.piece), fabric: d.fabric }) > budget
-            ? 1
-            : defaults(d.piece).wood
-      const c = { ...defaults(d.piece), fabric: d.fabric, wood: woodId }
-      if (price(c) > budget || pieces[d.piece].widths[0] > maxWidth) return []
+      const widths = pieces[d.piece].widths
+      const size =
+        width === undefined ? 0 : widths.findIndex((w) => (limit ? w <= width : w === width))
+      if (size < 0) return []
+      const c = { ...defaults(d.piece), fabric: d.fabric, size }
+      if (wood >= 0) c.wood = wood
+      else if (price(c) > budget) c.wood = 1
+      if (price(c) > budget) return []
       const base =
         tokens.reduce((s, w) => s + (d.tokens.has(w) ? idf.get(w) || 0 : 0), 0) /
         Math.sqrt(d.tokens.size)

@@ -49,21 +49,40 @@ async function shop(req: NextRequest) {
       if (!configured()) return error('Stripe test is unavailable. Use demo checkout.')
       store = await transact(key, (s) => change(s, body))
       const order = store.orders.find((o) => o.id === body.id)!
+      if (order.status === 'Cancelled')
+        return error('This reservation was cancelled. Try checkout again.', 409)
       if (order.status === 'Pending') {
+        let response
         try {
-          const response = await checkout(key, order)
-          store = await transact(key, (s) => ({
+          response = await checkout(key, order)
+        } catch {
+          await transact(key, (s) => {
+            const live = s.orders.find((o) => o.id === order.id)
+            if (live?.status !== 'Pending' || live.checkout) return s
+            return change(s, { action: 'settle', id: order.id, expired: true })
+          })
+          return error('Stripe test is unavailable. Use demo checkout or try again.', 503)
+        }
+        // A storage failure after session creation must leave the attempt
+        // resumable with its existing Stripe idempotency key.
+        store = await transact(key, (s) => {
+          const live = s.orders.find((o) => o.id === order.id)
+          if (live?.status !== 'Pending' || live.checkout) return s
+          return {
             ...s,
             version: s.version + 1,
             orders: s.orders.map((o) =>
               o.id === order.id ? { ...o, checkout: response.session } : o,
             ),
-          }))
+          }
+        })
+        const saved = store.orders.find((o) => o.id === order.id)
+        if (saved?.status === 'Cancelled')
+          return error('This reservation was cancelled. Try checkout again.', 409)
+        if (saved?.status === 'Pending') {
+          if (saved.checkout !== response.session)
+            return error('Refresh orders to see the current payment status.', 409)
           url = response.url
-        } catch {
-          if (!order.checkout)
-            await transact(key, (s) => change(s, { action: 'settle', id: order.id, expired: true }))
-          return error('Stripe test is unavailable. Use demo checkout or try again.', 503)
         }
       }
     } else if (body.action === 'abandon') {
